@@ -82,12 +82,18 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--hair);color:v
   <div class="fact">٢٥ سؤالًا اختياريًا، والدرجة الكلية من ٥٠، والتصحيح فوري</div>
   <p class="intro">امتحان قصير يغطي المحاضرات الثلاث الأولى: مفاهيم الذكاء الاصطناعي، وأدوات شات جي بي تي وجيمناي وجينسبارك وتطبيقاتها في العلاقات العامة. اختر إجابة واحدة لكل سؤال ثم اعرض نتيجتك في الحال. كل سؤال بدرجتين والمجموع من ٥٠.</p>
 
-  <div class="notice">تنبيه: اسمك ودرجتك يُسجَّلان في لوحة نتائج يطّلع عليها المدرب. إجاباتك التفصيلية تبقى على جهازك.</div>
+  <div class="notice">تنبيه: اسمك وكودك الجامعي ودرجتك تُسجَّل في لوحة نتائج يطّلع عليها المدرب. إجاباتك التفصيلية تبقى على جهازك.</div>
 
   <div class="name-row">
-    <label for="studentName">اسم الطالب (مطلوب)</label>
-    <input id="studentName" type="text" autocomplete="name" placeholder="اكتب اسمك الثلاثي">
-    <div class="name-err" id="nameErr">من فضلك اكتب اسمك أولًا، فهو يظهر في لوحة نتائج المدرب.</div>
+    <label for="studentName">اسم الطالب الرباعي (مطلوب)</label>
+    <input id="studentName" type="text" autocomplete="name" placeholder="اكتب اسمك الرباعي">
+    <div class="name-err" id="nameErr">من فضلك اكتب اسمك الرباعي كاملًا (٤ أسماء على الأقل)، فهو يظهر في لوحة نتائج المدرب.</div>
+  </div>
+
+  <div class="name-row">
+    <label for="studentCode">كود الطالب (مطلوب)</label>
+    <input id="studentCode" type="text" inputmode="numeric" placeholder="اكتب كودك الجامعي">
+    <div class="name-err" id="codeErr">من فضلك اكتب كودك الجامعي، فهو يظهر في لوحة نتائج المدرب.</div>
   </div>
 
   <div id="resultBox"></div>
@@ -148,6 +154,8 @@ let submitted = false;
 const quizEl = document.getElementById("quiz");
 const submitBtn = document.getElementById("submitBtn");
 const nameInput = document.getElementById("studentName");
+const codeInput = document.getElementById("studentCode");
+const codeErr = document.getElementById("codeErr");
 const nameErr = document.getElementById("nameErr");
 
 function gradeMessage(pct){
@@ -206,12 +214,19 @@ async function saveResult(payload){
 submitBtn.addEventListener("click", async () => {
   if (submitted || answeredCount() < total) return;
   const name = nameInput.value.trim();
-  if (name.length < 2) {
+  const code = codeInput.value.trim();
+  if (name.split(/\s+/).filter(Boolean).length < 4) {
     nameErr.style.display = "block";
     nameInput.focus();
     return;
   }
   nameErr.style.display = "none";
+  if (code.length < 1) {
+    codeErr.style.display = "block";
+    codeInput.focus();
+    return;
+  }
+  codeErr.style.display = "none";
   submitted = true;
   document.getElementById("submitWrap").style.display = "none";
   const score = allQ.reduce((s, q, i) => s + (answers[i] === q.correct ? POINTS : 0), 0);
@@ -221,6 +236,7 @@ submitBtn.addEventListener("click", async () => {
   const box = document.getElementById("resultBox");
   box.innerHTML = `<div class="result" id="resultPanel">
     <div class="r-name">الطالب: ${name.replace(/</g,"&lt;")}</div>
+    <div class="r-name">الكود: ${code.replace(/</g,"&lt;")}</div>
     <div class="r-big">${arDigits(score)} <small>من ${arDigits(maxScore)}</small></div>
     <div class="r-pct">${arDigits(pct)}٪</div>
     <div class="r-msg">${gradeMessage(pct)}</div>
@@ -238,7 +254,7 @@ submitBtn.addEventListener("click", async () => {
   });
   const saveState = document.getElementById("saveState");
   try {
-    await saveResult({ name, score, total: maxScore, pct, wrong });
+    await saveResult({ name, code, score, total: maxScore, pct, wrong });
     saveState.textContent = "سُجِّلت نتيجتك في لوحة نتائج المدرب.";
     saveState.classList.add("ok");
   } catch (e) {
