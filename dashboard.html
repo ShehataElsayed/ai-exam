@@ -124,6 +124,7 @@ function renderBoard(list){
   const rows = [...list].sort((a, b) => b.ts.localeCompare(a.ts)).map(e =>
     `<tr>
       <td>${String(e.name).replace(/</g,"&lt;")}</td>
+      <td>${String(e.code||"—").replace(/</g,"&lt;")}</td>
       <td class="score">${arDigits(e.score)} / ${arDigits(e.total)}</td>
       <td class="${e.pct >= 50 ? "pct-hi" : "pct-lo"}">${arDigits(e.pct)}٪</td>
       <td class="wrong">${e.wrong && e.wrong.length ? "أخطأ في: " + e.wrong.map(arDigits).join("، ") : "بدون أخطاء"}</td>
@@ -131,7 +132,7 @@ function renderBoard(list){
       <td><button class="btn danger" data-id="${e.id}">حذف</button></td>
     </tr>`).join("");
   document.getElementById("tableWrap").innerHTML =
-    `<table><thead><tr><th>الطالب</th><th>الدرجة</th><th>النسبة</th><th>الأسئلة الخاطئة</th><th class="hid-sm">الوقت</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+    `<table><thead><tr><th>الطالب</th><th>الكود</th><th>الدرجة</th><th>النسبة</th><th>الأسئلة الخاطئة</th><th class="hid-sm">الوقت</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
   document.querySelectorAll(".btn.danger").forEach(b => b.addEventListener("click", async () => {
     b.disabled = true; b.textContent = "…";
     try {
