@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>امتحان الذكاء الاصطناعي لطلبة العلاقات العامة</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#ffffff; --ground:#f4efec; --ink:#251f21; --ink2:#585254; --ink4:#c0bebf;
+  --hair:#eae9ea; --teal:#73a89a; --red:#ed313e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--ground);color:var(--ink);font-family:'Cairo',system-ui,'Segoe UI',Tahoma,sans-serif;line-height:1.8}
+.card{max-width:760px;margin:0 auto;background:var(--page);padding:28px 22px 40px;min-height:100vh}
+@media(min-width:768px){.card{padding:40px 48px 56px;margin:24px auto;border-radius:24px;box-shadow:0 8px 30px rgba(37,31,33,.08)}}
+.brand{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:12px 0 20px;border-bottom:1px solid var(--hair)}
+.brand img{width:96px;height:96px;object-fit:contain}
+.brand .fac{font-weight:800;font-size:18px}
+.brand .trainer{color:var(--ink2);font-size:15px}
+h1{font-size:26px;font-weight:800;margin:22px 0 4px;text-align:center}
+@media(min-width:768px){h1{font-size:32px}}
+.fact{text-align:center;color:var(--teal);font-weight:700;margin-bottom:12px}
+.intro{color:var(--ink);font-size:15px;text-align:center;max-width:560px;margin:0 auto 8px}
+.notice{background:#f8f4ef;border:1px solid var(--hair);border-radius:12px;padding:12px 16px;font-size:14px;color:var(--ink2);margin:16px 0 6px;text-align:center}
+.section-label{color:var(--ink2);font-size:13px;margin:26px 0 2px}
+h2{font-size:20px;font-weight:800;margin:0 0 6px}
+.q{padding:16px 0;border-top:1px solid var(--hair)}
+.q-text{font-weight:700;margin-bottom:10px}
+.q-num{color:var(--ink2);font-weight:400}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:start;padding:12px 14px;min-height:48px;
+  border:1px solid var(--hair);border-radius:10px;background:var(--page);color:var(--ink);
+  font:inherit;line-height:1.7;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt:disabled{cursor:default}
+.opt-letter{font-weight:700;color:var(--ink2);flex-shrink:0}
+.opt.is-picked{border-color:var(--teal);background:rgba(115,168,154,.1)}
+.opt.is-picked .opt-letter{color:var(--teal)}
+.opt.is-correct{border-color:var(--teal);background:rgba(115,168,154,.16)}
+.opt.is-correct .opt-letter{color:var(--teal)}
+.opt.is-wrong{border-color:var(--red);background:rgba(237,49,62,.07)}
+.opt.is-wrong .opt-letter{color:var(--red)}
+.q-note{margin-top:8px;font-size:13px;color:var(--ink2)}
+.name-row{margin:18px 0 4px}
+.name-row label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.name-row input{width:100%;padding:12px 14px;border:1px solid var(--hair);border-radius:10px;font:inherit;font-size:15px}
+.name-row input:focus{outline:none;border-color:var(--teal)}
+.name-err{color:var(--red);font-size:13px;margin-top:4px;display:none}
+.submit-wrap{padding:22px 0 4px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.btn{border:none;border-radius:999px;padding:12px 34px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;min-height:48px}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:disabled{background:var(--ink4);cursor:default}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--hair)}
+.hint{color:var(--ink2);font-size:13px;text-align:center}
+.result{border:1px solid var(--teal);border-radius:14px;padding:22px;margin:18px 0;background:rgba(115,168,154,.06);display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.r-name{color:var(--ink2);font-size:14px}
+.r-big{font-size:44px;font-weight:800;line-height:1.1}
+.r-big small{font-size:18px;color:var(--ink2);font-weight:400}
+.r-pct{font-size:17px;font-weight:800;color:var(--teal)}
+.r-msg{font-size:14px}
+.r-save{font-size:13px;color:var(--ink2)}
+.r-save.ok{color:var(--teal);font-weight:700}
+.r-save.err{color:var(--red)}
+footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--hair);color:var(--ink2);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div class="brand">
+    <img src="logo.png" alt="لوجو كلية الإعلام جامعة القاهرة">
+    <div class="fac">كلية الإعلام &mdash; جامعة القاهرة</div>
+    <div class="trainer">قسم العلاقات العامة والإعلان &bull; المدرب: المهندس شحاتة السيد</div>
+  </div>
+
+  <h1>امتحان الذكاء الاصطناعي</h1>
+  <div class="fact">١٥ سؤالًا اختياريًا، والتصحيح فوري</div>
+  <p class="intro">امتحان قصير يغطي المحاضرات الثلاث الأولى: مفاهيم الذكاء الاصطناعي، وأدوات شات جي بي تي وجيمناي وجينسبارك وتطبيقاتها في العلاقات العامة. اختر إجابة واحدة لكل سؤال ثم اعرض نتيجتك في الحال.</p>
+
+  <div class="notice">تنبيه: اسمك ودرجتك يُسجَّلان في لوحة نتائج يطّلع عليها المدرب. إجاباتك التفصيلية تبقى على جهازك.</div>
+
+  <div class="name-row">
+    <label for="studentName">اسم الطالب (مطلوب)</label>
+    <input id="studentName" type="text" autocomplete="name" placeholder="اكتب اسمك الثلاثي">
+    <div class="name-err" id="nameErr">من فضلك اكتب اسمك أولًا، فهو يظهر في لوحة نتائج المدرب.</div>
+  </div>
+
+  <div id="resultBox"></div>
+  <div id="quiz"></div>
+
+  <div class="submit-wrap" id="submitWrap">
+    <button class="btn btn-primary" id="submitBtn" disabled>أجبت على ٠ من ١٥ أسئلة</button>
+    <div class="hint">الزر يكتمل بعد الإجابة على كل الأسئلة.</div>
+  </div>
+
+  <footer>امتحان مراجعة على محاور المحاضرات الثلاث: مفاهيم الذكاء الاصطناعي وأدوات شات جي بي تي وجيمناي وجينسبارك.</footer>
+</div>
+
+<script>
+const API = "https://pr-exam-results.egkrkr.workers.dev";
+const sections = [
+  { title: "المحاضرة الأولى: مفاهيم الذكاء الاصطناعي", questions: [
+    { q: "الذكاء الاصطناعي هو:", options: ["برنامج ثابت ينفذ أوامر محددة مسبقًا فقط","قدرة الأنظمة الحاسوبية على أداء مهام تتطلب ذكاءً بشريًا كالفهم والتعلم واتخاذ القرار","روبوت مادي يشبه الإنسان في شكله","قاعدة بيانات ضخمة لتخزين المعلومات"], correct: 1 },
+    { q: "تعلم الآلة (Machine Learning) هو:", options: ["فرع من الذكاء الاصطناعي تتعلم فيه الأنظمة من البيانات دون برمجة صريحة لكل قاعدة","حفظ البرنامج لكل المدخلات الممكنة مسبقًا","تشغيل الحاسوب لمدة طويلة متواصلة","نوع من أنواع شبكات التواصل الاجتماعي"], correct: 0 },
+    { q: "يتميز الذكاء الاصطناعي التوليدي (Generative AI) بأنه:", options: ["يبحث في قواعد البيانات فقط","يترجم بين اللغات حرفيًا","ينتج محتوى جديدًا من نصوص وصور وصوت بناءً على أنماط تعلّمها","يخزن المحتوى ويسترجعه كما هو"], correct: 2 },
+    { q: "النماذج اللغوية الكبيرة (LLMs) هي:", options: ["نماذج دُربت على كميات ضخمة من النصوص لفهم اللغة وتوليدها","برامج معالجة نصوص تقليدية كبرامج تحرير المستندات","قواعد بيانات لغوية للبحث عن الكلمات","قواميس إلكترونية متعددة اللغات"], correct: 0 },
+    { q: "«الهلوسة» في نماذج الذكاء الاصطناعي تعني:", options: ["توقف النموذج عن العمل فجأة","توليد النموذج معلومات غير صحيحة ويعرضها بثقة","بطء الاستجابة في أوقات الذروة","تكرار النموذج لنفس الإجابة"], correct: 1 },
+  ]},
+  { title: "المحاضرة الثانية: شات جي بي تي وجيمناي", questions: [
+    { q: "طُوّر ChatGPT بواسطة شركة:", options: ["جوجل","ميتا","مايكروسوفت","OpenAI"], correct: 3 },
+    { q: "Gemini هو نموذج ذكاء اصطناعي من تطوير:", options: ["جوجل","أمازون","OpenAI","آبل"], correct: 0 },
+    { q: "من القدرات المشتركة بين ChatGPT وGemini:", options: ["إجراء عمليات جراحية عن بعد","الإجابة عن الأسئلة وكتابة النصوص وتلخيصها وترجمتها","التحكم في الأجهزة المنزلية فقط","تخزين الملفات السحابية"], correct: 1 },
+    { q: "تعدد الوسائط (Multimodal) في النماذج الحديثة يعني:", options: ["عمل النموذج على أكثر من جهاز في نفس الوقت","اشتراك أكثر من مستخدم في الحساب نفسه","قدرة النموذج على التعامل مع النص والصورة والصوت معًا","تعدد لغات واجهة الاستخدام فقط"], correct: 2 },
+    { q: "للحصول على أفضل نتيجة من أدوات الذكاء الاصطناعي يعتمد الأمر أساسًا على:", options: ["سرعة الإنترنت فقط","صياغة أمر (Prompt) واضح ومحدد يشرح المطلوب وسياقه","تكرار نفس السؤال عدة مرات","استخدام اللغة الإنجليزية دائمًا"], correct: 1 },
+  ]},
+  { title: "المحاضرة الثالثة: جينسبارك وتطبيقات العلاقات العامة", questions: [
+    { q: "يُعرف Genspark بأنه:", options: ["متصفح إنترنت تقليدي","برنامج لتصميم الصور فقط","محرك بحث قديم","وكيل ذكاء اصطناعي (Super Agent) ينفذ مهام كاملة كالبحث وإنشاء الصفحات والعروض"], correct: 3 },
+    { q: "الصفحات التي ينشئها Genspark تلقائيًا لتلخيص نتائج البحث تُسمى:", options: ["Sparkpages","Webnotes","GenPages","QuickCards"], correct: 0 },
+    { q: "يختلف Genspark عن محركات البحث التقليدية في أنه:", options: ["يعرض قائمة روابط فقط دون أي محتوى","يجمع المعلومات ويقدمها في صفحة منظمة شاملة بدلًا من قائمة روابط فقط","لا يستخدم الذكاء الاصطناعي إطلاقًا","يقتصر على البحث عن الصور"], correct: 1 },
+    { q: "من تطبيقات أدوات الذكاء الاصطناعي في مجال العلاقات العامة:", options: ["إدارة الحسابات المالية للمنظمة","الاستغناء الكامل عن العنصر البشري","كتابة مسودات البيانات الصحفية والمحتوى وتحليل اتجاهات الجمهور","تصميم مباني المنظمة وفروعها"], correct: 2 },
+    { q: "عند استخدام أدوات الذكاء الاصطناعي في عمل العلاقات العامة يجب على الممارس:", options: ["نشر المخرجات فورًا دون مراجعة لتوفير الوقت","مراجعة المخرجات والتحقق من دقتها وملاءمتها قبل أي نشر","إخفاء استخدامه لهذه الأدوات عن الجمهور دائمًا","الاعتماد عليها في اتخاذ القرارات النهائية منفردة"], correct: 1 },
+  ]},
+];
+const letters = ["أ","ب","ج","د"];
+const arDigits = n => Number(n).toLocaleString("ar-EG");
+const allQ = sections.flatMap(s => s.questions);
+const total = allQ.length;
+const answers = Array(total).fill(null);
+let submitted = false;
+
+const quizEl = document.getElementById("quiz");
+const submitBtn = document.getElementById("submitBtn");
+const nameInput = document.getElementById("studentName");
+const nameErr = document.getElementById("nameErr");
+
+function gradeMessage(pct){
+  if (pct >= 85) return "ممتاز. فهم واضح لمفاهيم الذكاء الاصطناعي وأدواته.";
+  if (pct >= 70) return "جيد جدًا. راجع النقاط التي أخطأت فيها.";
+  if (pct >= 50) return "مقبول. تحتاج مراجعة المحاضرات الثلاث قبل الاعتماد عليها.";
+  return "يحتاج مراجعة. أعد قراءة المحاضرات ثم أعد الامتحان.";
+}
+
+function render(){
+  let html = "", i = -1;
+  sections.forEach((sec, si) => {
+    html += `<div class="section-label">القسم ${arDigits(si+1)}</div><h2>${sec.title}</h2>`;
+    sec.questions.forEach(q => {
+      i++;
+      const qi = i, picked = answers[qi];
+      html += `<div class="q"><div class="q-text"><span class="q-num">س${arDigits(qi+1)}.</span> ${q.q}</div><div class="opts">` +
+        q.options.map((opt, oi) => {
+          let cls = "opt";
+          if (!submitted && picked === oi) cls += " is-picked";
+          if (submitted && oi === q.correct) cls += " is-correct";
+          if (submitted && picked === oi && oi !== q.correct) cls += " is-wrong";
+          return `<button type="button" class="${cls}" data-q="${qi}" data-o="${oi}" ${submitted?"disabled":""}>` +
+                 `<span class="opt-letter">${letters[oi]}</span><span>${opt}</span></button>`;
+        }).join("") +
+        `</div>` +
+        (submitted && picked !== q.correct ? `<div class="q-note">الإجابة الصحيحة: ${letters[q.correct]}) ${q.options[q.correct]}</div>` : "") +
+        `</div>`;
+    });
+  });
+  quizEl.innerHTML = html;
+  quizEl.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
+    if (submitted) return;
+    answers[Number(b.dataset.q)] = Number(b.dataset.o);
+    updateBtn(); render();
+  }));
+}
+
+function answeredCount(){ return answers.filter(a => a !== null).length; }
+function updateBtn(){
+  const n = answeredCount();
+  submitBtn.disabled = n < total;
+  submitBtn.textContent = n < total ? `أجبت على ${arDigits(n)} من ${arDigits(total)} أسئلة` : "اعرض النتيجة";
+}
+
+async function saveResult(payload){
+  const res = await fetch(API + "/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error("save_failed");
+  return res.json();
+}
+
+submitBtn.addEventListener("click", async () => {
+  if (submitted || answeredCount() < total) return;
+  const name = nameInput.value.trim();
+  if (name.length < 2) {
+    nameErr.style.display = "block";
+    nameInput.focus();
+    return;
+  }
+  nameErr.style.display = "none";
+  submitted = true;
+  document.getElementById("submitWrap").style.display = "none";
+  const score = allQ.reduce((s, q, i) => s + (answers[i] === q.correct ? 1 : 0), 0);
+  const pct = Math.round((score / total) * 100);
+  const wrong = allQ.map((q, i) => answers[i] === q.correct ? null : i + 1).filter(x => x !== null);
+  render();
+  const box = document.getElementById("resultBox");
+  box.innerHTML = `<div class="result" id="resultPanel">
+    <div class="r-name">الطالب: ${name.replace(/</g,"&lt;")}</div>
+    <div class="r-big">${arDigits(score)} <small>من ${arDigits(total)}</small></div>
+    <div class="r-pct">${arDigits(pct)}٪</div>
+    <div class="r-msg">${gradeMessage(pct)}</div>
+    <div class="r-save" id="saveState">جارٍ تسجيل النتيجة في لوحة المدرب…</div>
+    <button class="btn btn-ghost" id="retryBtn">إعادة الامتحان من البداية</button>
+  </div>`;
+  document.getElementById("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("retryBtn").addEventListener("click", () => {
+    submitted = false;
+    answers.fill(null);
+    box.innerHTML = "";
+    document.getElementById("submitWrap").style.display = "flex";
+    updateBtn(); render();
+    nameInput.focus();
+  });
+  const saveState = document.getElementById("saveState");
+  try {
+    await saveResult({ name, score, total, pct, wrong });
+    saveState.textContent = "سُجِّلت نتيجتك في لوحة نتائج المدرب.";
+    saveState.classList.add("ok");
+  } catch (e) {
+    saveState.textContent = "تعذر تسجيل النتيجة الآن (مشكلة اتصال). درجتك ظاهرة أعلاه؛ أخبر المدرب بها.";
+    saveState.classList.add("err");
+  }
+});
+
+render(); updateBtn();
+</script>
+</body>
+</html>
