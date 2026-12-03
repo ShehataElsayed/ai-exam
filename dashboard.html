@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة نتائج الطلبة &mdash; امتحان الذكاء الاصطناعي</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--page:#fff;--ground:#f4efec;--ink:#251f21;--ink2:#585254;--hair:#eae9ea;--teal:#73a89a;--red:#ed313e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:'Cairo',system-ui,Tahoma,sans-serif;line-height:1.8}
+.card{max-width:860px;margin:0 auto;background:var(--page);padding:24px 20px 40px;min-height:100vh}
+@media(min-width:768px){.card{padding:36px 44px;margin:24px auto;border-radius:24px;box-shadow:0 8px 30px rgba(37,31,33,.08)}}
+.brand{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--hair);padding-bottom:14px}
+.brand img{width:56px;height:56px;object-fit:contain}
+.brand .t{font-weight:800;font-size:17px}
+.brand .s{color:var(--ink2);font-size:13px}
+h1{font-size:24px;font-weight:800;margin:20px 0 4px}
+.sub{color:var(--ink2);font-size:14px;margin-bottom:16px}
+.lock{max-width:420px;margin:60px auto;text-align:center;display:flex;flex-direction:column;gap:12px}
+.lock input{padding:12px 14px;border:1px solid var(--hair);border-radius:10px;font:inherit;text-align:center}
+.lock .err{color:var(--red);font-size:13px;display:none}
+.btn{border:none;border-radius:999px;padding:10px 28px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;background:var(--ink);color:#fff}
+.btn.small{padding:6px 18px;font-size:13px;min-height:36px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--hair)}
+.btn.danger{background:transparent;color:var(--red);border:1px solid var(--red);padding:4px 12px;font-size:12px;min-height:32px;border-radius:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0 20px}
+.stat{border:1px solid var(--hair);border-radius:12px;padding:12px;text-align:center}
+.stat .v{font-size:26px;font-weight:800}
+.stat .l{font-size:12px;color:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--hair);text-align:start;vertical-align:top}
+th{color:var(--ink2);font-weight:600;font-size:12px}
+td.score{font-weight:800}
+.pct-hi{color:var(--teal);font-weight:700}
+.pct-lo{color:var(--red);font-weight:700}
+.wrong{color:var(--ink2);font-size:12px}
+.empty{text-align:center;color:var(--ink2);padding:40px 0}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.loading{text-align:center;color:var(--ink2);padding:30px}
+@media(max-width:600px){.hid-sm{display:none}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">
+    <img src="logo.png" alt="لوجو كلية الإعلام جامعة القاهرة">
+    <div>
+      <div class="t">كلية الإعلام &mdash; جامعة القاهرة</div>
+      <div class="s">لوحة النتائج &bull; المدرب: المهندس شحاتة السيد</div>
+    </div>
+  </div>
+
+  <h1>نتائج الطلبة</h1>
+  <div class="sub">امتحان الذكاء الاصطناعي &mdash; المحاضرات الثلاث الأولى</div>
+
+  <div class="lock" id="lock">
+    <div>أدخل رمز اللوحة لعرض النتائج:</div>
+    <input id="keyInput" type="password" autocomplete="off" placeholder="رمز اللوحة">
+    <div class="err" id="lockErr">الرمز غير صحيح.</div>
+    <button class="btn" id="unlockBtn">عرض النتائج</button>
+  </div>
+
+  <div id="board" style="display:none">
+    <div class="toolbar">
+      <div class="sub" id="countLine"></div>
+      <div>
+        <button class="btn ghost small" id="refreshBtn">تحديث</button>
+        <button class="btn ghost small" id="lockBtn">قفل اللوحة</button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div id="tableWrap" class="loading">جارٍ تحميل النتائج…</div>
+  </div>
+</div>
+
+<script>
+const API = "https://pr-exam-results.egkrkr.workers.dev";
+const arDigits = n => Number(n).toLocaleString("ar-EG");
+let key = sessionStorage.getItem("dashKey") || "";
+
+const lockEl = document.getElementById("lock");
+const boardEl = document.getElementById("board");
+
+function fmtDate(iso){
+  try { return new Date(iso).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }); }
+  catch { return iso; }
+}
+
+async function load(){
+  const res = await fetch(API + "/results", { headers: { "X-Dashboard-Key": key } });
+  if (res.status === 401) { sessionStorage.removeItem("dashKey"); showLock(true); throw new Error("unauthorized"); }
+  const data = await res.json();
+  return data.results || [];
+}
+
+function showLock(bad){
+  boardEl.style.display = "none";
+  lockEl.style.display = "flex";
+  document.getElementById("lockErr").style.display = bad ? "block" : "none";
+}
+
+function renderBoard(list){
+  boardEl.style.display = "block";
+  lockEl.style.display = "none";
+  document.getElementById("countLine").textContent = list.length ? `${arDigits(list.length)} نتيجة مسجلة` : "";
+  const stats = document.getElementById("stats");
+  if (!list.length) {
+    stats.innerHTML = "";
+    document.getElementById("tableWrap").innerHTML = `<div class="empty">لا توجد نتائج بعد. أول نتيجة تظهر هنا فور تسجيلها.</div>`;
+    return;
+  }
+  const avg = Math.round(list.reduce((s, e) => s + e.pct, 0) / list.length);
+  const best = Math.max(...list.map(e => e.pct));
+  const worst = Math.min(...list.map(e => e.pct));
+  stats.innerHTML =
+    `<div class="stat"><div class="v">${arDigits(list.length)}</div><div class="l">عدد الطلبة</div></div>` +
+    `<div class="stat"><div class="v">${arDigits(avg)}٪</div><div class="l">متوسط الدرجات</div></div>` +
+    `<div class="stat"><div class="v pct-hi">${arDigits(best)}٪</div><div class="l">أعلى درجة</div></div>` +
+    `<div class="stat"><div class="v pct-lo">${arDigits(worst)}٪</div><div class="l">أدنى درجة</div></div>`;
+  const rows = [...list].sort((a, b) => b.ts.localeCompare(a.ts)).map(e =>
+    `<tr>
+      <td>${String(e.name).replace(/</g,"&lt;")}</td>
+      <td class="score">${arDigits(e.score)} / ${arDigits(e.total)}</td>
+      <td class="${e.pct >= 50 ? "pct-hi" : "pct-lo"}">${arDigits(e.pct)}٪</td>
+      <td class="wrong">${e.wrong && e.wrong.length ? "أخطأ في: " + e.wrong.map(arDigits).join("، ") : "بدون أخطاء"}</td>
+      <td class="hid-sm">${fmtDate(e.ts)}</td>
+      <td><button class="btn danger" data-id="${e.id}">حذف</button></td>
+    </tr>`).join("");
+  document.getElementById("tableWrap").innerHTML =
+    `<table><thead><tr><th>الطالب</th><th>الدرجة</th><th>النسبة</th><th>الأسئلة الخاطئة</th><th class="hid-sm">الوقت</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  document.querySelectorAll(".btn.danger").forEach(b => b.addEventListener("click", async () => {
+    b.disabled = true; b.textContent = "…";
+    try {
+      await fetch(API + "/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Dashboard-Key": key },
+        body: JSON.stringify({ id: b.dataset.id }),
+      });
+    } catch {}
+    refresh();
+  }));
+}
+
+async function refresh(){
+  try { renderBoard(await load()); }
+  catch (e) { if (e.message !== "unauthorized") document.getElementById("tableWrap").innerHTML = `<div class="empty">تعذر التحميل. تحقق من الاتصال وأعد المحاولة.</div>`; }
+}
+
+document.getElementById("unlockBtn").addEventListener("click", () => {
+  key = document.getElementById("keyInput").value.trim();
+  sessionStorage.setItem("dashKey", key);
+  refresh();
+});
+document.getElementById("keyInput").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("unlockBtn").click(); });
+document.getElementById("refreshBtn").addEventListener("click", refresh);
+document.getElementById("lockBtn").addEventListener("click", () => { sessionStorage.removeItem("dashKey"); key = ""; showLock(false); });
+
+if (key) refresh(); else showLock(false);
+</script>
+</body>
+</html>
