@@ -82,7 +82,7 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--hair);color:v
   <div class="fact">٢٥ سؤالًا اختياريًا، والدرجة الكلية من ٥٠، والتصحيح فوري</div>
   <p class="intro">امتحان قصير يغطي المحاضرات الثلاث الأولى: مفاهيم الذكاء الاصطناعي، وأدوات شات جي بي تي وجيمناي وجينسبارك وتطبيقاتها في العلاقات العامة. اختر إجابة واحدة لكل سؤال ثم اعرض نتيجتك في الحال. كل سؤال بدرجتين والمجموع من ٥٠.</p>
 
-  <div class="notice">تنبيه: اسمك وكودك الجامعي ودرجتك تُسجَّل في لوحة نتائج يطّلع عليها المدرب. إجاباتك التفصيلية تبقى على جهازك.</div>
+  <div class="notice">تنبيه: اسمك وكودك الجامعي وبريدك الإلكتروني ودرجتك تُسجَّل في لوحة نتائج يطّلع عليها المدرب، ويُرسَل تأكيد درجتك إلى بريدك. إجاباتك التفصيلية تبقى على جهازك.</div>
 
   <div class="name-row">
     <label for="studentName">اسم الطالب الرباعي (مطلوب)</label>
@@ -94,6 +94,12 @@ footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--hair);color:v
     <label for="studentCode">كود الطالب (مطلوب)</label>
     <input id="studentCode" type="text" inputmode="numeric" placeholder="اكتب كودك الجامعي">
     <div class="name-err" id="codeErr">من فضلك اكتب كودك الجامعي، فهو يظهر في لوحة نتائج المدرب.</div>
+  </div>
+
+  <div class="name-row">
+    <label for="studentEmail">البريد الإلكتروني (مطلوب)</label>
+    <input id="studentEmail" type="email" autocomplete="email" placeholder="name@example.com" dir="ltr" style="text-align:right">
+    <div class="name-err" id="emailErr">من فضلك اكتب بريدًا إلكترونيًا صحيحًا، سيصلك عليه تأكيد درجتك.</div>
   </div>
 
   <div id="resultBox"></div>
@@ -156,6 +162,8 @@ const submitBtn = document.getElementById("submitBtn");
 const nameInput = document.getElementById("studentName");
 const codeInput = document.getElementById("studentCode");
 const codeErr = document.getElementById("codeErr");
+const emailInput = document.getElementById("studentEmail");
+const emailErr = document.getElementById("emailErr");
 const nameErr = document.getElementById("nameErr");
 
 function gradeMessage(pct){
@@ -227,6 +235,13 @@ submitBtn.addEventListener("click", async () => {
     return;
   }
   codeErr.style.display = "none";
+  const email = emailInput.value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    emailErr.style.display = "block";
+    emailInput.focus();
+    return;
+  }
+  emailErr.style.display = "none";
   submitted = true;
   document.getElementById("submitWrap").style.display = "none";
   const score = allQ.reduce((s, q, i) => s + (answers[i] === q.correct ? POINTS : 0), 0);
@@ -254,7 +269,7 @@ submitBtn.addEventListener("click", async () => {
   });
   const saveState = document.getElementById("saveState");
   try {
-    await saveResult({ name, code, score, total: maxScore, pct, wrong });
+    await saveResult({ name, code, email, score, total: maxScore, pct, wrong });
     saveState.textContent = "سُجِّلت نتيجتك في لوحة نتائج المدرب.";
     saveState.classList.add("ok");
   } catch (e) {
